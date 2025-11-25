@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Modern notepad application with rich text editing, file operations, and auto-save functionality">
+  <meta name="keywords" content="notepad, text editor, online notepad, note taking">
+  <title>NoteFlow - Modern Notepad</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="header">
+      <div class="logo">
+        <span class="logo-icon">📝</span>
+        <span>NoteFlow</span>
+      </div>
+      
+      <div class="header-actions">
+        <div class="stats">
+          <div class="stat-item">
+            <span>📊</span>
+            <span id="wordCount">0 words</span>
+          </div>
+          <div class="stat-item">
+            <span>🔤</span>
+            <span id="charCount">0 characters</span>
+          </div>
+          <div class="stat-item">
+            <span id="saveStatus">💾 Saved</span>
+          </div>
+        </div>
+        
+        <button class="btn btn-secondary" onclick="openSettings()">
+          ⚙️ Settings
+        </button>
+        
+        <button class="btn btn-primary" onclick="toggleFullscreen()">
+          🖥️ Fullscreen
+        </button>
+      </div>
+    </header>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <!-- File Operations -->
+      <div class="toolbar-group">
+        <button class="btn btn-icon" onclick="newDocument()" title="New (Ctrl+N)">
+          📄 New
+        </button>
+        <button class="btn btn-icon" onclick="openFile()" title="Open (Ctrl+O)">
+          📂 Open
+        </button>
+        <button class="btn btn-icon" onclick="saveFile()" title="Save (Ctrl+S)">
+          💾 Save
+        </button>
+        <button class="btn btn-icon" onclick="saveAsFile()" title="Save As">
+          💾 Save As
+        </button>
+      </div>
+
+      <!-- Text Formatting -->
+      <div class="toolbar-group">
+        <select id="fontFamily" onchange="changeFontFamily()" title="Font Family">
+          <option value="'Fira Code', monospace">Fira Code</option>
+          <option value="'Inter', sans-serif">Inter</option>
+          <option value="'Courier New', monospace">Courier New</option>
+          <option value="'Georgia', serif">Georgia</option>
+          <option value="'Arial', sans-serif">Arial</option>
+        </select>
+        
+        <input type="number" id="fontSize" value="16" min="8" max="48" onchange="changeFontSize()" title="Font Size">
+      </div>
+
+      <!-- Editor Options -->
+      <div class="toolbar-group">
+        <button class="btn btn-icon" id="lineNumbersBtn" onclick="toggleLineNumbers()" title="Toggle Line Numbers">
+          🔢 Lines
+        </button>
+        <button class="btn btn-icon active" id="wordWrapBtn" onclick="toggleWordWrap()" title="Toggle Word Wrap">
+          ↩️ Wrap
+        </button>
+        <button class="btn btn-icon" onclick="openFindReplace()" title="Find & Replace (Ctrl+F)">
+          🔍 Find
+        </button>
+      </div>
+
+      <!-- Theme -->
+      <div class="toolbar-group">
+        <button class="btn btn-icon" onclick="toggleTheme()" title="Toggle Theme">
+          🌙 Theme
+        </button>
+      </div>
+    </div>
+
+    <!-- Editor -->
+    <div class="editor-container">
+      <div class="editor-wrapper">
+        <div class="line-numbers hidden" id="lineNumbers"></div>
+        <textarea 
+          class="editor" 
+          id="editor" 
+          placeholder="Start typing your notes here..."
+          spellcheck="true"
+          autofocus
+        ></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- Find & Replace Modal -->
+  <div class="modal" id="findReplaceModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title">Find & Replace</h2>
+        <button class="modal-close" onclick="closeFindReplace()">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label" for="findText">Find:</label>
+          <input type="text" class="form-input" id="findText" placeholder="Enter text to find">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="replaceText">Replace with:</label>
+          <input type="text" class="form-input" id="replaceText" placeholder="Enter replacement text">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="findNext()">Find Next</button>
+        <button class="btn btn-secondary" onclick="replaceOne()">Replace</button>
+        <button class="btn btn-primary" onclick="replaceAll()">Replace All</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal" id="settingsModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title">Settings</h2>
+        <button class="modal-close" onclick="closeSettings()">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">
+            <input type="checkbox" id="autoSaveToggle" onchange="toggleAutoSave()"> 
+            Enable Auto-Save (every 30 seconds)
+          </label>
+        </div>
+        <div class="form-group">
+          <label class="form-label">
+            <input type="checkbox" id="spellCheckToggle" onchange="toggleSpellCheck()"> 
+            Enable Spell Check
+          </label>
+        </div>
+        <div class="form-group">
+          <button class="btn btn-secondary" onclick="clearLocalStorage()">
+            🗑️ Clear Saved Data
+          </button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" onclick="closeSettings()">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden file input -->
+  <input type="file" id="fileInput" accept=".txt,.md,.js,.html,.css,.json" style="display: none;" onchange="handleFileOpen()">
+
+  <!-- JavaScript -->
+  <script src="app.js"></script>
+</body>
+</html>
